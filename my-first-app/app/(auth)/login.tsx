@@ -98,7 +98,7 @@ export default function Login() {
       if(!res){
         return;
       }
-      router.push("/home");
+      router.replace("/home");
     }catch(e:any){
       setErrors({username:e?.message, password:e?.message});
     }
@@ -116,7 +116,7 @@ export default function Login() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Text style={styles.pageTitle}>Welcome to FTUSA</Text>
+          <Text style={styles.pageTitle}>Welcome to CrashLog</Text>
           <Text style={styles.pageSubtitle}>Sign in to your account</Text>
         </View>
 

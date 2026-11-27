@@ -1,8 +1,6 @@
 import Constants from "expo-constants";
 import { getAccessToken, getRefreshToken, getTokenExpirationDate, logout, saveToken } from "./auth";
 import { router } from "expo-router";
-import { ReportData } from "@/context/AccidentReportContext";
-import { claimRecord } from "@/context/UserContext";
 import { NotificationRequest } from "@/constants/appData";
 
 const { debuggerHost } = Constants.expoConfig?.hostUri 
@@ -10,7 +8,7 @@ const { debuggerHost } = Constants.expoConfig?.hostUri
   : { debuggerHost: "localhost" };
 
 export const API_URL = `http://${debuggerHost}:8081`;
-export const ComfyUIServerURL = "http://192.168.1.15:5000";
+export const ComfyUIServerURL = `http://${debuggerHost}:5000`;
 // Get Token function
 export async function getToken(): Promise<string | null> {
     const token = await getAccessToken();
@@ -53,7 +51,7 @@ export async function loginRequest(username:string, password:string){
             }),
         });
         if(!res.ok && res.status === 401){
-            throw new Error("Invalid Crednentials");
+            throw new Error("Invalid User Crednentials");
         }
         const data = await res.json();
         return data;
@@ -72,24 +70,27 @@ export async function signupRequest({ prename, familyName, username, phoneNumber
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ prename, familyName, username, phoneNumber, email, password }),
   });
-  
-  if (!res.ok) throw new Error("Signup failed");
+  if (!res.ok) {
+        const errorBody : any = await res.text();
+        const value =  JSON.parse(errorBody);
+        throw new Error(value?.errorMessage || "Signup failed");
+    }
   return res.json();
 };
 
 export async function resendVerification(username: string){
   await fetch(`${API_URL}/auth/resend-verification?username=${username}`,{
     method:"POST"
-  }
-  )
+  })
 }
+
 export async function isVerified(username: string): Promise<boolean> {
     const res = await fetch(`${API_URL}/auth/is-verified?username=${username}`);
     if (!res.ok) return false;
     return res.json();
 }
 
-export async function getUserContract(contractNumber: string|undefined) {
+export async function getUserContract(selectedInsurance :string,contractNumber :string, registration :string) {
   const token = await getToken();
   const res = await fetch(`${API_URL}/users/contracts`,{
     method:"POST",
@@ -97,9 +98,13 @@ export async function getUserContract(contractNumber: string|undefined) {
         Authorization: `Bearer ${token}`,
         'Content-Type':"application/json"
  },
-    body: JSON.stringify({contractNumber})
+    body: JSON.stringify({ contractNumber, licensePlate:registration, insuranceCompany:selectedInsurance })
   });
-  if(!res.ok) throw new Error(`Error getting user contract: headers :${JSON.stringify(res.headers)}`)
+  if(!res.ok){
+    const errorBody : any = await res.text();
+    console.log(errorBody);
+    throw new Error(errorBody || "Failed to fetch user contract");
+  }
   return res.json();
 }
 
@@ -138,7 +143,6 @@ export async function setUserFullName(username :string, fullname :string[]){
 
 export async function setUserEmail(username :string, email :string){
     const token = await getToken();
-    try{
         const res = await fetch(`${API_URL}/auth/modify-email`,{
             headers: { Authorization: `Bearer ${token}`, "Content-Type":"application/json" },
             body: JSON.stringify({
@@ -147,10 +151,11 @@ export async function setUserEmail(username :string, email :string){
             }),
             method:"PUT"
         })
-        if(!res.ok) console.log("Failed to modify email",res.headers, res.status,res.body, res.statusText);
-    }catch(e){
-        throw new Error("Could not Modify User: " + e);
-    }
+        if(!res.ok){
+            const errorBody : any = await res.text();
+            const value = JSON.parse(errorBody);
+            throw new Error(value?.errorMessage || "Failed to modify email");
+        }
 }
 export async function setUserPhone(username :string, phone :string){
     const token = await getToken();
@@ -193,7 +198,9 @@ export async function deleteUserAccount(username :string) {
             headers: { Authorization: `Bearer ${token}` },
             method:"DELETE"
         })
-        if(!res.ok) console.log("Failed to modify phone",res.headers, res.status,res.body, res.statusText);
+        if(!res.ok){
+            throw new Error(await res.text());
+        }
     }catch(e){
         throw new Error("Could not Delete User: " + e);
     }
@@ -238,6 +245,11 @@ export async function addNotificationForUser(notificationRequest : NotificationR
     }catch(e){
         throw new Error("Could not add notifications: " + e);
     }
+}
+export async function unsubscribeFromNotifications(username :string){
+    await fetch(`${API_URL}/notifications/unsubscribe/${username}`,{
+        method:"GET"
+    })
 }
 // export async function setUserPassword(username :string, currentPassword :string, newPassword :string){
 //     const token = await getToken();

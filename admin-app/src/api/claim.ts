@@ -1,5 +1,5 @@
 import api from "./axios";
-
+// --- Claim Retrieval ---
 export async function getAllClaims() {
   try{
       const res = await api.get("/users/claims");

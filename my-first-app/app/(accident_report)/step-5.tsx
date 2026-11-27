@@ -151,7 +151,7 @@ const toggleCircumstance = (key: keyof typeof circumstances) => {
 };
 // --- Expo Router ---
 const router = useRouter();
-// --- Save Step 4 and Redirect ---
+// --- Save Step 5 and Redirect ---
 const { selectedDriver, reportDataRef, switchDriver, setUser1Progress, setUser2Progress } = useAccidentReport();
 const { sessionData, updateBackendSession, setSessionData, inSession } = useSharedAccidentReport();
 const saveAndRedirect = async()=>{
@@ -160,17 +160,16 @@ const saveAndRedirect = async()=>{
     const isAuthor = await checkIfAuthor(sessionData.createdBy);
     if(isAuthor){
       updateBackendSession({ ...sessionData.sharedData, user1Progress:6,sender:sessionData?.createdBy, action:"progress" })
-      setSessionData((prev : SessionData) => ({ ...prev, sharedData:{ ...prev.sharedData, user1Progress:6 } })
-      )
+      setSessionData((prev : SessionData) => ({ ...prev, sharedData:{ ...prev.sharedData, user1Progress:6 } }))
     }
     else{
       const user = await getUser();
       updateBackendSession({ ...sessionData.sharedData, user2Progress:6, sender:user, action:"progress" })
-      setSessionData((prev : SessionData) => ({ ...prev, sharedData:{ ...prev.sharedData, user2Progress:6 } })
-      )
+      setSessionData((prev : SessionData) => ({ ...prev, sharedData:{ ...prev.sharedData, user2Progress:6 } }))
       switchDriver();
     }
   }
+  console.log("STEP5 SELECTED DRIVER",selectedDriver);
   if(selectedDriver === "driverA"){
     if(!inSession.current){
       setUser1Progress(6);

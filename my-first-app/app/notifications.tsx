@@ -39,21 +39,9 @@ function BellIcon({ size = 20, color = '#1A1A18' }) {
     </Svg>
   );
 }
-
-function formatTimestamp(ts: number) {
-  const date = new Date(ts);
-  const now = new Date();
-  const isToday = date.toDateString() === now.toDateString();
-  if (isToday) {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  }
-  return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
-}
-
 export default function Notifications() {
-  const { userInfo } = useUser();
-  const notifications = userInfo.current.notifications ?? [];
-
+  const { userInfo, newNotifications } = useUser();
+  const notifications = [...newNotifications.current, ...(userInfo.current.notifications ?? [])]
   if (notifications.length === 0) {
     return (
       <View style={styles.emptyContainer}>

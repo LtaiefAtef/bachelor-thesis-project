@@ -1,6 +1,6 @@
-import type { Contract } from "../constants/appData";
 import api from "./axios";
 
+// --- Contract Management ---
 export const getContractsByUser = async (clientDrivingLicense: string) => {
   const res = await api.get(`/users/${clientDrivingLicense}/contracts`);
   return res.data;
@@ -22,7 +22,7 @@ export async function createContract(contract:any) {
     throw new Error("Error creating the contract: "+ error);
   }
 }
-// export const updateContract = async (contractId: string, updates: any) => {
-//   const res = await api.patch(`/api/users/contracts/${contractId}`, updates);
-//   return res.data;
-// };
+export const updateContract = async (contractId: string, updates: any) => {
+  const res = await api.patch(`/api/users/contracts/${contractId}`, updates);
+  return res.data;
+};

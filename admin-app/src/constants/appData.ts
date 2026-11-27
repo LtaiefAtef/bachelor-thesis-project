@@ -1,10 +1,11 @@
+// --- Contract Structure ---
 export interface Contract {
   id: string
   contractNumber: string
   insuranceCompany: string
   client: string
-  type: 'Auto' | 'Habitation' | 'Santé'
-  status: 'En cours' | 'Expiré' | 'Suspendu'
+  type: 'Auto' | 'Habitation' | 'Health'
+  status: 'In Progress' | 'Expired' | 'Suspended'
   pack: string
   paymentMethod: string
   startDate: string
@@ -19,8 +20,9 @@ export interface Contract {
   marketValue?: string
   drivingLicenseNumber?: string
 }
-
+// --- Claim Structure ---
 export interface Claim {
+  claimId:string;
   id: string;
   submittedAt: string;
   accidentDate: string;

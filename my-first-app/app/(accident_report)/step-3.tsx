@@ -1,8 +1,9 @@
 import { Contract, insuranceList, plateTypeList, SessionData } from '@/constants/appData';
 import { getUserContract } from '@/services/api';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -82,6 +83,8 @@ export default function Step3() {
   const [selectedPlateType, setSelectedPlateType] = useState<string | undefined>(undefined);
   const [contractNumber, setContractNumber] = useState<string | undefined>(undefined);
   const [vehicleRegistration, setVehicleRegistration] = useState<string[]>([]);
+  const VehiclePlateNumber  = useRef("");
+  const VehicleSerialNumber  = useRef("");
   const router = useRouter();
   const [submitButton, setSubmitButton] = useState('Next');
   const [loading, setLoading] = useState(false);
@@ -91,12 +94,16 @@ export default function Step3() {
   async function saveAndRedirect() {
     setSubmitButton('Loading…');
     setLoading(true);
+    console.log("save and redirect selected driver: ", selectedDriver);
     setTimeout(async () => {
       try{
-        const userContract = await getUserContract(contractNumber);
+        if(!selectedInsurance || !contractNumber || VehiclePlateNumber.current.length === 0 || !selectedPlateType || !VehicleSerialNumber.current ) return;
+        let resgistration  = VehiclePlateNumber.current+" "+selectedPlateType+" "+VehicleSerialNumber.current;
+        const userContract = await getUserContract(selectedInsurance,contractNumber,resgistration);
         setSubmitButton('Next');
         setLoading(false);
         if(inSession.current && sessionData){
+          console.log("we are in session");
           const isAuthor = await checkIfAuthor(sessionData.createdBy);
           if(isAuthor){
             updateBackendSession({ ...sessionData.sharedData, user1Progress:4, sender:sessionData?.createdBy, action:"progress" })
@@ -107,11 +114,11 @@ export default function Step3() {
             updateBackendSession({ ...sessionData.sharedData, user2Progress:4, sender:user, action:"progress" })
             setSessionData((prev : SessionData) => ({ ...prev, sharedData:{ ...prev.sharedData, user2Progress:4 } })
             )
-            switchDriver();
           }
         }
         if(selectedDriver === "driverA"){
             if(!inSession.current){
+              console.log("we are not in session user1");
               setUser1Progress(4);
             }
             reportDataRef.current = {...reportDataRef.current, insuranceCompany: { ...reportDataRef.current.insuranceCompany,
@@ -119,6 +126,7 @@ export default function Step3() {
             driver: {...reportDataRef.current.driver, driverA: { ...reportDataRef.current.driver.driverA,license:userContract[0].drivingLicenseNumber }}};
         }else{
           if(!inSession.current){
+            console.log("we are not in session user2");
             setUser2Progress(4);
           }
           reportDataRef.current={...reportDataRef.current, insuranceCompany: {...reportDataRef.current.insuranceCompany ,
@@ -129,8 +137,11 @@ export default function Step3() {
           pathname: '/(accident_report)/step-4',
           params: { contract: JSON.stringify(userContract[0]) }
         });
-        } catch(e){
-          console.log("ERROR",e);
+        } catch(e : any ){
+          Alert.alert("Error",e.message);
+          setLoading(false);
+          setSubmitButton("Next");
+          return;
         }
     }, 3000);
   }
@@ -149,10 +160,14 @@ export default function Step3() {
     };
     loadSetupInfo();
     const switchDriverWhenSession = async() => {
+      if(inSession.current){
         const isAuthor = await checkIfAuthor(sessionDataRef.current.createdBy);
+        console.log("is author:", isAuthor);
         if(!isAuthor){
           switchDriver();
+          console.log("driver switched")
         }
+      }
     }
     switchDriverWhenSession();
   }, []);
@@ -195,7 +210,7 @@ export default function Step3() {
             <FieldLabel>Vehicle Registration Number</FieldLabel>
             <View style={styles.plateRow}>
               <View style={styles.plateInputWrapper}>
-                <StyledInput placeholder="" value={vehicleRegistration[0]} />
+                <StyledInput placeholder="" value={vehicleRegistration[0]} onChangeText={(text)=>{VehiclePlateNumber.current = text}}/>
               </View>
               <StyledPicker
                 items={plateTypeList}
@@ -204,7 +219,7 @@ export default function Step3() {
                 flex={1}
               />
               <View style={styles.plateInputWrapper}>
-                <StyledInput placeholder="" value={vehicleRegistration[2]}/>
+                <StyledInput placeholder="" value={vehicleRegistration[2]} onChangeText={(text)=>{VehicleSerialNumber.current = text}}/>
               </View>
             </View>
 

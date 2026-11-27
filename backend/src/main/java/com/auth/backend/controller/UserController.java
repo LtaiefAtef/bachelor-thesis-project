@@ -41,9 +41,10 @@ public class UserController {
         return ResponseEntity.ok(userService.getAllContracts());
     }
     @PostMapping("/contracts")
-    public ResponseEntity<List<Contract>> getUserContract(@RequestBody Map<String,String> contractInfo) {
-        System.out.println("Received request to get all contracts + id= " + contractInfo.get("contractNumber"));
-        return ResponseEntity.ok(userService.getClientContract(contractInfo.get("contractNumber")));
+    public ResponseEntity<?> getUserContract(@RequestBody Map<String,String> contractInfo) {
+        System.out.println("Received request to get all contracts + id= " + contractInfo.get("contractNumber") + "insurance company" + contractInfo.get("insuranceCompany")
+    + "license plate" + contractInfo.get("licensePlate"));
+        return userService.getClientContract(contractInfo.get("contractNumber"),contractInfo.get("insuranceCompany"),contractInfo.get("licensePlate"));
     }
     @PostMapping("/contracts/create-contract")
     public ResponseEntity<Contract> createContract(@RequestBody Contract contract){

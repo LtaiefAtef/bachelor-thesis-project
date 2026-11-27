@@ -1,3 +1,4 @@
+// --- Imports ---
 import {
   KeyboardAvoidingView,
   Platform,
@@ -6,22 +7,17 @@ import {
   View,
   Text,
   TouchableOpacity,
-  ActivityIndicator,
-  Image,
-  Alert,
 } from "react-native";
 import { useState } from "react";
-import * as MediaLibrary from "expo-media-library";
 import Svg, { Path, Rect, Circle, Line, Polyline } from "react-native-svg";
-import { WebView } from 'react-native-webview';
 import { useSharedAccidentReport } from "@/context/SharedAccidentReportContext";
 import { router } from "expo-router";
 import { useAccidentReport } from "@/context/AccidentReportContext";
 import { useUser } from "@/context/UserContext";
-import { checkIfAuthor, getUser } from "@/services/auth";
 import { SessionData } from "@/constants/appData";
 import { ComfyUIServerURL } from "@/services/api";
-// --- Design tokens ---
+
+// --- Design Tokens ---
 const C = {
   bg: '#F5F4F0',
   card: '#FFFFFF',
@@ -40,7 +36,9 @@ const C = {
   accent: '#2563EB',
 };
 
-// ── SVG Car Icons ─────────────────────────────────────────────────────────────
+// --- SVG Car Icons ---
+// Each icon renders a top-down stylized view of a car type;
+// color is driven by the selected color swatch
 
 const SedanIcon = ({ color = '#888', size = 44 }: { color?: string; size?: number }) => (
   <Svg width={size} height={size * 0.6} viewBox="0 0 60 36">
@@ -133,7 +131,8 @@ const CoupeIcon = ({ color = '#888', size = 44 }: { color?: string; size?: numbe
   </Svg>
 );
 
-// ── Accident type SVG icons ────────────────────────────────────────────────────
+// --- SVG Accident Type Icons ---
+// active prop switches colors to white/light variants for selected state
 
 const RearEndIcon = ({ active = false }) => (
   <Svg width={28} height={20} viewBox="0 0 28 20">
@@ -199,7 +198,7 @@ const RolloverIcon = ({ active = false }) => (
     <Path d="M5 15 Q10 8 17 11" fill={active ? '#CCCCCC' : '#555'} transform="rotate(-35 12 13)" />
     <Circle cx="5" cy="24" r="2.5" fill={active ? '#AAAAAA' : '#444'} />
     <Circle cx="19" cy="19" r="2.5" fill={active ? '#AAAAAA' : '#444'} />
-    {/* Curved arrow SVG for rollover indicator */}
+    {/* Curved arrow indicating rotation direction */}
     <Path d="M18 5 Q23 4 25 9" stroke={active ? '#AAAAAA' : '#7A7870'} strokeWidth="1.5" fill="none" strokeLinecap="round" />
     <Path d="M25 5 L25 9 L21 9" stroke={active ? '#AAAAAA' : '#7A7870'} strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
   </Svg>
@@ -249,7 +248,9 @@ const ParkingIcon = ({ active = false }) => (
   </Svg>
 );
 
-// ── SVG for "Save to Photos" icon ─────────────────────────────────────────────
+// --- SVG Utility Icons ---
+
+// Save to Photos icon
 const SaveIcon = ({ color = '#FFFFFF', size = 16 }: { color?: string; size?: number }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24">
     <Path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" stroke={color} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -258,7 +259,7 @@ const SaveIcon = ({ color = '#FFFFFF', size = 16 }: { color?: string; size?: num
   </Svg>
 );
 
-// ── SVG for generate button arrow ─────────────────────────────────────────────
+// Generate button icon (layered stacks arrow)
 const GenerateIcon = ({ color = '#FFFFFF', size = 16 }: { color?: string; size?: number }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24">
     <Path d="M12 2L2 7l10 5 10-5-10-5z" stroke={color} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -267,8 +268,8 @@ const GenerateIcon = ({ color = '#FFFFFF', size = 16 }: { color?: string; size?:
   </Svg>
 );
 
-// ── Data ──────────────────────────────────────────────────────────────────────
-
+// --- Static Data ---
+// Accident type definitions — id, display label, prompt label for AI, and icon component
 const ACCIDENT_TYPES = [
   { id: 'rear_end',     label: 'Rear-end',     promptLabel: 'rear-end collision',              Icon: RearEndIcon },
   { id: 'head_on',      label: 'Head-on',      promptLabel: 'head-on collision',               Icon: HeadOnIcon },
@@ -280,6 +281,7 @@ const ACCIDENT_TYPES = [
   { id: 'parking',      label: 'Parking lot',  promptLabel: 'low-speed parking lot collision', Icon: ParkingIcon },
 ];
 
+// Car type definitions — id, label, and icon component
 const CAR_TYPES = [
   { id: 'sedan',     label: 'Sedan',        Icon: SedanIcon },
   { id: 'suv',       label: 'SUV',          Icon: SUVIcon },
@@ -289,6 +291,7 @@ const CAR_TYPES = [
   { id: 'coupe',     label: 'Coupe',        Icon: CoupeIcon },
 ];
 
+// Car color options — includes hex, border, and text contrast flag
 const CAR_COLORS = [
   { label: 'white',  display: 'White',  hex: '#FFFFFF', border: '#D0CFC8', lightText: true },
   { label: 'black',  display: 'Black',  hex: '#1A1A18', border: '#1A1A18', lightText: false },
@@ -302,7 +305,9 @@ const CAR_COLORS = [
   { label: 'brown',  display: 'Brown',  hex: '#92400E', border: '#78350F', lightText: false },
 ];
 
-// ── Car Picker sub-component ──────────────────────────────────────────────────
+// --- CarPicker Sub-component ---
+// Reusable picker for selecting a car type and color;
+// used for both Vehicle 1 and Vehicle 2
 
 function CarPicker({
   title,
@@ -317,6 +322,7 @@ function CarPicker({
   onTypeChange: (id: string) => void;
   onColorChange: (label: string) => void;
 }) {
+  // Resolve the hex value of the currently selected color for the car icon
   const colorHex = CAR_COLORS.find(c => c.label === selectedColor)?.hex ?? '#AAAAAA';
 
   return (
@@ -348,7 +354,7 @@ function CarPicker({
         </View>
       </ScrollView>
 
-      {/* Color row */}
+      {/* Color swatch row */}
       <Text style={styles.helperText}>Color</Text>
       <View style={styles.colorRow}>
         {CAR_COLORS.map(c => (
@@ -362,6 +368,7 @@ function CarPicker({
             onPress={() => onColorChange(c.label)}
             activeOpacity={0.75}
           >
+            {/* Checkmark shown on the selected swatch */}
             {selectedColor === c.label && (
               <Text style={{ fontSize: 13, color: c.lightText ? '#1A1A18' : '#FFFFFF', fontWeight: '700', lineHeight: 16 }}>
                 ✓
@@ -371,7 +378,7 @@ function CarPicker({
         ))}
       </View>
 
-      {/* Summary line */}
+      {/* Summary line — shows selected color + type once at least one is picked */}
       {(selectedType || selectedColor) && (
         <Text style={styles.selectedCount}>
           {selectedColor
@@ -384,18 +391,21 @@ function CarPicker({
   );
 }
 
-// ── Main ──────────────────────────────────────────────────────────────────────
+// --- Step 6 Screen ---
 
 export default function Step6() {
+
+  // --- State ---
   const [resultImage, setResultImage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
   const [car1Type, setCar1Type] = useState<string | null>(null);
   const [car1Color, setCar1Color] = useState<string | null>(null);
   const [car2Type, setCar2Type] = useState<string | null>(null);
   const [car2Color, setCar2Color] = useState<string | null>(null);
   const [selectedAccident, setSelectedAccident] = useState<string | null>(null);
 
+  // --- Prompt Builder ---
+  // Assembles the AI image generation prompt from selected vehicles and accident type
   const buildPrompt = (): string => {
     const acc = ACCIDENT_TYPES.find(a => a.id === selectedAccident);
     const c1Label = CAR_TYPES.find(t => t.id === car1Type)?.label ?? 'vehicle';
@@ -409,64 +419,78 @@ export default function Step6() {
     return `${acc?.promptLabel ?? 'car collision'}, ${car1Desc} crashes into ${car2Desc}, drawing, 2D accident diagram`;
   };
 
+  // All 5 fields must be filled before generation is allowed
   const isReady = !!(selectedAccident && car1Type && car1Color && car2Type && car2Color);
 
-const xhrRequest = (method: string, url: string, body?: string): Promise<{status: number, text: string}> => {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open(method, url);
-    if (body) xhr.setRequestHeader('Content-Type', 'application/json');
-    xhr.timeout = 10000;
-    xhr.onload = () => resolve({ status: xhr.status, text: xhr.responseText });
-    xhr.onerror = () => reject(new Error('Network error'));
-    xhr.ontimeout = () => reject(new Error('Timeout'));
-    xhr.send(body);
-  });
-};
+  // --- XHR Helper ---
+  // Wraps XMLHttpRequest in a Promise for async/await usage
+  const xhrRequest = (method: string, url: string, body?: string): Promise<{ status: number; text: string }> => {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open(method, url);
+      if (body) xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.timeout = 10000;
+      xhr.onload = () => resolve({ status: xhr.status, text: xhr.responseText });
+      xhr.onerror = () => reject(new Error('Network error'));
+      xhr.ontimeout = () => reject(new Error('Timeout'));
+      xhr.send(body);
+    });
+  };
 
-const { jobs } = useUser();
-const { switchDriver } = useAccidentReport();
-const { sessionData, updateBackendSession, setSessionData, inSession } = useSharedAccidentReport();
-const { setUser1Progress } = useAccidentReport();
-const handleGenerate = () => {
-  if (!isReady) { setError('Please complete all steps above.'); return; }
-  setError(null);
-  const prompt = buildPrompt();
-  setResultImage(null);
-  (async () => {
-    try {
-      const { status, text } = await xhrRequest('POST', `${ComfyUIServerURL}/generate`, JSON.stringify({ prompt }));
-      if (status !== 202) {
-        setError(`Server error: ${status}`);
-        return;
+  // --- Context ---
+  const { jobs } = useUser();
+  const { switchDriver } = useAccidentReport();
+  const { sessionData, updateBackendSession, setSessionData, inSession } = useSharedAccidentReport();
+  const { setUser1Progress } = useAccidentReport();
+
+  // --- Generate Handler ---
+  // Validates form, sends prompt to ComfyUI, updates session progress, navigates to step-2
+  const handleGenerate = () => {
+    if (!isReady) { setError('Please complete all steps above.'); return; }
+    setError(null);
+    const prompt = buildPrompt();
+    setResultImage(null);
+    (async () => {
+      try {
+        const { status, text } = await xhrRequest('POST', `${ComfyUIServerURL}/generate`, JSON.stringify({ prompt }));
+        if (status !== 202) {
+          setError(`Server error: ${status}`);
+          return;
+        }
+        const res = JSON.parse(text);
+        jobs.current = { job_ids: res.job_ids, status: res.status };
+        // Update shared session progress if in a collaborative session
+        if (inSession.current && sessionData) {
+          setSessionData((prev: SessionData) => ({ ...prev, sharedData: { ...prev.sharedData, user1Progress: 2 } }));
+          updateBackendSession({ ...sessionData.sharedData, user1Progress: 2, sender: sessionData?.createdBy, action: "progress" });
+        }
+        if (!inSession.current) {
+          setUser1Progress(2);
+        }
+        router.push("/step-2");
+      } catch (e: any) {
+        console.log('[ERROR]', e.message);
+        setError(e.message || 'Failed.');
       }
-      const res = JSON.parse(text);
-      jobs.current = { job_ids: res.job_ids, status: res.status }
-      if(inSession.current && sessionData){
-        setSessionData((prev : SessionData) => ({ ...prev, sharedData:{ ...prev.sharedData, user1Progress:2 } }));
-        updateBackendSession({ ...sessionData.sharedData, user1Progress:2, sender:sessionData?.createdBy, action:"progress" })
-      }
-      if(!inSession.current){
-        setUser1Progress(2);
-      }
-      router.push("/step-2");
-    } catch (e: any) {
-      console.log('[ERROR]', e.message);
-      setError(e.message || 'Failed.');
-    }
-  })();
-};
+    })();
+  };
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, marginTop: 120 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView style={styles.screen} contentContainerStyle={styles.screenContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.screenContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {/* --- Page Header --- */}
         <Text style={styles.pageTitle}>Generate Sketch Scene</Text>
         <Text style={styles.pageSubtitle}>Configure the accident and we'll build the diagram prompt.</Text>
 
+        {/* Inline error message */}
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-        {/* Step 1 – First vehicle */}
+        {/* --- Step 1: First Vehicle --- */}
         <View style={styles.stepRow}>
           <View style={styles.stepBadge}><Text style={styles.stepBadgeText}>1</Text></View>
           <Text style={styles.stepHeading}>First vehicle</Text>
@@ -479,7 +503,7 @@ const handleGenerate = () => {
           onColorChange={setCar1Color}
         />
 
-        {/* Step 2 – Second vehicle */}
+        {/* --- Step 2: Second Vehicle --- */}
         <View style={styles.stepRow}>
           <View style={styles.stepBadge}><Text style={styles.stepBadgeText}>2</Text></View>
           <Text style={styles.stepHeading}>Second vehicle</Text>
@@ -492,7 +516,7 @@ const handleGenerate = () => {
           onColorChange={setCar2Color}
         />
 
-        {/* Step 3 – Accident type */}
+        {/* --- Step 3: Accident Type --- */}
         <View style={styles.stepRow}>
           <View style={styles.stepBadge}><Text style={styles.stepBadgeText}>3</Text></View>
           <Text style={styles.stepHeading}>Accident type</Text>
@@ -518,7 +542,8 @@ const handleGenerate = () => {
           </View>
         </View>
 
-        {/* Prompt preview */}
+        {/* --- Prompt Preview --- */}
+        {/* Only visible once all fields are filled */}
         {isReady && (
           <View style={[styles.card, styles.promptCard]}>
             <Text style={styles.sectionTitle}>Prompt preview</Text>
@@ -526,7 +551,8 @@ const handleGenerate = () => {
           </View>
         )}
 
-        {/* Generate button */}
+        {/* --- Generate Button --- */}
+        {/* Disabled and shows fallback label until all steps are complete */}
         <TouchableOpacity
           style={[styles.generateBtn, !isReady && styles.generateBtnDisabled]}
           onPress={handleGenerate}
@@ -545,7 +571,7 @@ const handleGenerate = () => {
   );
 }
 
-// ── Styles ────────────────────────────────────────────────────────────────────
+// --- Styles ---
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg },
   screenContent: { padding: 16, paddingBottom: 60, paddingTop: 25, gap: 10 },
@@ -580,7 +606,7 @@ const styles = StyleSheet.create({
   loadingBox: { alignItems: 'center', paddingVertical: 24, gap: 12 },
   loadingTitle: { fontSize: 15, fontWeight: '600', color: C.text },
   loadingSubtitle: { fontSize: 13, color: C.textMuted, textAlign: 'center', lineHeight: 18 },
-  resultImage: { width: '100%', aspectRatio: 16/9, borderRadius: 8, backgroundColor: C.inputBg },
+  resultImage: { width: '100%', aspectRatio: 16 / 9, borderRadius: 8, backgroundColor: C.inputBg },
   downloadBtn: { backgroundColor: C.addBg, borderRadius: 8, paddingVertical: 12, alignItems: 'center' },
   downloadBtnText: { fontSize: 14, fontWeight: '600', color: C.addText, letterSpacing: 0.2 },
 });

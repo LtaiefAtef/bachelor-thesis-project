@@ -22,16 +22,12 @@ public class SseNotificationController {
         this.notificationService = notificationService;
     }
 
-    // Mobile app calls this once on startup to start receiving notifications
     @GetMapping(value = "/subscribe/{username}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter subscribe(@PathVariable String username) {
-        System.out.println("SSE NOTIFICATION CONTROLLER SUBSCRIBE");
         return notificationService.subscribe(username);
     }
-
-    // Optional: check if a user is currently connected
-    @GetMapping("/online/{username}")
-    public ResponseEntity<Map<String, Boolean>> isOnline(@PathVariable String username) {
-        return ResponseEntity.ok(Map.of("online", notificationService.isUserOnline(username)));
+    @GetMapping("/unsubscribe/{username}")
+    public void unsubscribe(@PathVariable String username) {
+        notificationService.unsubscribe(username);
     }
 }

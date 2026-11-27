@@ -1,13 +1,16 @@
+// --- Imports ---
 import { useState } from 'react'
 import './CreateContract.css'
 import { createContract } from '../api/contract'
 
+// --- Constants ---
 const CONTRACT_TYPES = ['Auto', 'Home', 'Health'] as const
 const PAYMENT_METHODS = ['Bank Transfer', 'Check', 'Direct Debit', 'Cash'] as const
 const STATUS_OPTIONS = ['Active', 'Expired', 'Suspended'] as const
 
 type ContractType = typeof CONTRACT_TYPES[number]
 
+// --- Form Data Interface ---
 interface FormData {
   contractNumber: string
   client: string
@@ -26,6 +29,7 @@ interface FormData {
   drivingLicenseNumber: string
 }
 
+// --- Initial Form State ---
 const initialForm: FormData = {
   contractNumber: '',
   client: '',
@@ -44,6 +48,8 @@ const initialForm: FormData = {
   drivingLicenseNumber: '',
 }
 
+// --- Type Color Map ---
+// Maps contract types to their corresponding CSS badge classes
 const typeColors: Record<string, string> = {
   Auto: 'type-auto',
   Home: 'type-home',
@@ -51,15 +57,21 @@ const typeColors: Record<string, string> = {
 }
 
 export default function CreateContractPage() {
+
+  // --- State ---
   const [form, setForm] = useState<FormData>(initialForm)
   const [submitted, setSubmitted] = useState(false)
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({})
 
+  // --- Field Updater ---
+  // Updates a single form field and clears its error on change
   const set = (field: keyof FormData, value: string) => {
     setForm(prev => ({ ...prev, [field]: value }))
     if (errors[field]) setErrors(prev => ({ ...prev, [field]: '' }))
   }
 
+  // --- Total Premium Calculator ---
+  // Sums net premium, fees, taxes, and FG; defaults empty fields to 0
   const totalPremium = () => {
     const n = parseFloat(form.netPremium) || 0
     const f = parseFloat(form.fees) || 0
@@ -68,6 +80,8 @@ export default function CreateContractPage() {
     return (n + f + t + g).toFixed(2)
   }
 
+  // --- Form Validation ---
+  // Returns an error map for all required fields that are empty
   const validate = () => {
     const e: Partial<Record<keyof FormData, string>> = {}
     if (!form.contractNumber.trim()) e.contractNumber = 'Required'
@@ -80,6 +94,7 @@ export default function CreateContractPage() {
     return e
   }
 
+  // --- Submit Handler ---
   const handleSubmit = () => {
     const e = validate()
     if (Object.keys(e).length > 0) {
@@ -93,12 +108,16 @@ export default function CreateContractPage() {
     setSubmitted(true)
   }
 
+  // --- Reset Handler ---
+  // Clears all fields, errors, and the submitted flag
   const handleReset = () => {
     setForm(initialForm)
     setErrors({})
     setSubmitted(false)
   }
 
+  // --- Success Screen ---
+  // Shown after a contract is successfully submitted
   if (submitted) {
     return (
       <div className="contract">
@@ -110,6 +129,7 @@ export default function CreateContractPage() {
         </div>
         <div className="contract-body">
           <div className="create-success">
+            {/* Success icon */}
             <div className="success-icon">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="10"/>
@@ -120,6 +140,7 @@ export default function CreateContractPage() {
             <p className="success-sub">
               Contract <span className="success-id">{form.contractNumber}</span> has been saved for <strong>{form.client}</strong>.
             </p>
+            {/* Summary of key contract details */}
             <div className="success-summary">
               <div className="summary-row">
                 <span className="field-label">Type</span>
@@ -149,6 +170,8 @@ export default function CreateContractPage() {
 
   return (
     <div className="contract">
+
+      {/* --- Page Header --- */}
       <div className="contract-header">
         <div>
           <h1 className="contract-title">New Contract</h1>
@@ -157,9 +180,11 @@ export default function CreateContractPage() {
       </div>
 
       <div className="contract-body">
-        {/* Toolbar */}
+
+        {/* --- Toolbar: title, type badge, reset and save actions --- */}
         <div className="contract-toolbar">
           <div className="contract-section-title">
+            {/* Document icon */}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 2 L14 2 L20 8 L20 22 L4 22 Z"/>
               <path d="M14 2 L14 8 L20 8"/>
@@ -167,6 +192,7 @@ export default function CreateContractPage() {
               <line x1="8" y1="17" x2="16" y2="17"/>
             </svg>
             <span>New Contract</span>
+            {/* Show type badge once a type is selected */}
             {form.type && (
               <span className={`contract-type ${typeColors[form.type]}`}>{form.type}</span>
             )}
@@ -183,9 +209,10 @@ export default function CreateContractPage() {
           </div>
         </div>
 
-        {/* Form */}
+        {/* --- Contract CreationForm --- */}
         <div className="create-form">
-          {/* Identification Section */}
+
+          {/* --- Identification --- */}
           <div className="form-section">
             <div className="form-section-label">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -215,6 +242,7 @@ export default function CreateContractPage() {
                 />
                 {errors.client && <span className="error-msg">{errors.client}</span>}
               </div>
+              {/* --- Contract Type --- */}
               <div className={`form-field ${errors.type ? 'has-error' : ''}`}>
                 <label className="form-label">Type <span className="required">*</span></label>
                 <div className="type-selector">
@@ -246,7 +274,7 @@ export default function CreateContractPage() {
             </div>
           </div>
 
-          {/* Dates & Payment Section */}
+          {/* --- Dates & Payment --- */}
           <div className="form-section">
             <div className="form-section-label">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -278,6 +306,7 @@ export default function CreateContractPage() {
                 />
                 {errors.endDate && <span className="error-msg">{errors.endDate}</span>}
               </div>
+              {/* Payment method */}
               <div className={`form-field ${errors.paymentMethod ? 'has-error' : ''}`} style={{ gridColumn: 'span 2' }}>
                 <label className="form-label">Payment Method <span className="required">*</span></label>
                 <div className="payment-selector">
@@ -297,7 +326,7 @@ export default function CreateContractPage() {
             </div>
           </div>
 
-          {/* Premium Breakdown Section */}
+          {/* --- Premium Breakdown --- */}
           <div className="form-section">
             <div className="form-section-label">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -361,13 +390,14 @@ export default function CreateContractPage() {
                 </div>
               </div>
             </div>
+            {/* Live total — recalculates as the user types */}
             <div className="total-bar">
               <span className="total-label">Total Premium</span>
               <span className="total-value">{totalPremium()} <span className="total-currency">TND</span></span>
             </div>
           </div>
 
-          {/* Vehicle Details Section (Auto Only) */}
+          {/* --- Vehicle Details (Auto contracts only) --- */}
           {form.type === 'Auto' && (
             <div className="form-section form-section-auto">
               <div className="form-section-label">

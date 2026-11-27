@@ -108,18 +108,8 @@ public class AuthService {
 
             return ResponseEntity.ok(response.getBody());
 
-        }catch (HttpClientErrorException e) {
-            String message = "Invalid username or password";
-            String raw = e.getResponseBodyAsString();
-            System.out.println("KEYCLOAK LOGGED ERROR: " + raw);
-            if (raw.contains("user_not_found")) {
-                message = "User does not exist";
-            } else if (raw.contains("invalid_grant")) {
-                message = "Wrong password";
-            }
-            return ResponseEntity
-                .status(HttpStatus.UNAUTHORIZED)
-                .body(message);
+        } catch (HttpClientErrorException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
     }
     public TokenResponse refreshToken(String refreshToken) {
@@ -140,7 +130,7 @@ public class AuthService {
 
     // ─── User Lifecycle ───────────────────────────────────────────────────────────
 
-    public boolean signup(SignupRequest request) {
+    public ResponseEntity<?> signup(SignupRequest request) {
         try {
             String token = getAdminToken();
 
@@ -189,14 +179,18 @@ public class AuthService {
 
             System.out.println("User " + request.getUsername() + " created in Keycloak and MongoDB");
             resendVerification(request.getUsername());
-            return true;
-        } catch (Exception e) {
-            BackendLogger.logError("Sign Up Error", "AuthService.java", e);
-            return false;
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(Map.of("message", "User created successfully"));
+        } catch (HttpClientErrorException e) {
+            // BackendLogger.logError("Sign Up Error", "AuthService.java", e);
+            String errorBody = e.getResponseBodyAsString();
+            System.out.println("Sign Up Error:" + errorBody);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(errorBody);
         }
     }
 
-    public boolean deleteUser(String username) {
+    public ResponseEntity<?> deleteUser(String username) {
         try {
             String token = getAdminToken();
             String keycloakId = getKeycloakUserId(token, username);
@@ -216,10 +210,10 @@ public class AuthService {
                 System.out.println("MongoDB delete FAILED: " + mongoEx.getMessage());
                 mongoEx.printStackTrace();
             }
-            return true;
+            return ResponseEntity.ok("User deleted successfully");
         } catch (Exception e) {
             BackendLogger.logError("Delete User Error", "AuthService.java", e);
-            return false;
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Delete user failed");
         }
     }
 
@@ -324,14 +318,8 @@ public class AuthService {
         }
     }
 
-    public User setUserEmail(String username, String email) {
+    public ResponseEntity<?> setUserEmail(String username, String email) {
         try {
-            // ── MongoDB ──
-            User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-            user.setEmail(email);
-            User saved = userRepository.save(user);
-
             // ── Keycloak ──
             String token = getAdminToken();
             String keycloakId = getKeycloakUserId(token, username);
@@ -340,13 +328,25 @@ public class AuthService {
             payload.put("emailVerified", false);
             payload.put("requiredActions", Arrays.asList("VERIFY_EMAIL"));
             patchKeycloakUser(token, keycloakId, payload);
+            System.out.println("Email updated in Keycloak for: " + username);
+        } catch (HttpClientErrorException e) {
+            System.out.println("Keycloak error updating email for: " + username);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getResponseBodyAsString());
+        }
 
-            System.out.println("Email updated for: " + username);
-            return saved;
+        try {
+            // ── MongoDB ──
+            User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+            user.setEmail(email);
+            User saved = userRepository.save(user);
+            System.out.println("Email updated in MongoDB for: " + username);
+            return ResponseEntity.ok(saved);
         } catch (Exception e) {
-            System.out.println("Error Updating Email");
+            System.out.println("MongoDB error updating email for: " + username);
             e.printStackTrace();
-            return null;
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .body("Error updating email in MongoDB");
         }
     }
 
@@ -387,7 +387,7 @@ public User addNotification(NotificationRequest notification) {
             .orElseThrow(() -> new RuntimeException("User not found"));
         
         List<Notification> notifications = user.getNotifications();
-        notifications.addAll(notification.getNotifications());
+        notifications.addAll(0,notification.getNotifications());
         user.setNotifications(notifications);
         return userRepository.save(user);
     } catch (Exception e) {

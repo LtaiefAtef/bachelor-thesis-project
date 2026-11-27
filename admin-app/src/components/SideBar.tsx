@@ -20,7 +20,7 @@ export default function Sidebar(): JSX.Element | null {
       {/* Brand */}
       <NavLink to="/" className="sidebar-brand">
         <span className="sidebar-brand-dot" />
-        FTUSA Admin
+        CrashLog Admin
       </NavLink>
       {/* Links */}
       <div className="sidebar-links">

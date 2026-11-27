@@ -151,9 +151,9 @@ export function SharedAccidentReportProvider({ children }: { children: ReactNode
                                 setSessionData((prev) => ({...prev, sharedData: { ...payload } })) 
                                 sessionDataRef.current = {...sessionDataRef.current , sharedData : payload }
                                 if(isAuthor){
-                                    return router.push("/(accident_report)/step-1");
+                                    return router.replace("/(accident_report)/step-1");
                                 }else{
-                                    return router.push("/(accident_report)/step-3");
+                                    return router.replace("/(accident_report)/step-3");
                                 }
                             case "progress":
                                 console.log("progress");

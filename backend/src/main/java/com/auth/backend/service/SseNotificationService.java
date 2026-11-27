@@ -1,6 +1,7 @@
 package com.auth.backend.service;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -17,11 +18,10 @@ public class SseNotificationService {
 
     public SseEmitter subscribe(String username) {
         SseEmitter existingEmitter = emitters.get(username);
-        if (existingEmitter != null) {
-            existingEmitter.complete();
-            emitters.remove(username);
-        }
-
+        // if (existingEmitter != null) {
+        //     existingEmitter.complete();
+        //     emitters.remove(username);
+        // }
         SseEmitter emitter = new SseEmitter(Long.MAX_VALUE);
         emitters.put(username, emitter);
 
@@ -33,9 +33,10 @@ public class SseNotificationService {
             emitter.complete();
             emitters.remove(username);
         });
-        emitter.onError(e -> emitters.remove(username));
-
-        // Send connected + any pending notifications in a separate thread
+        emitter.onError(e -> {
+            emitters.remove(username);
+        });
+        // Initilize connection and send any pending notifications
         new Thread(() -> {
             try {
                 Thread.sleep(100);
@@ -43,7 +44,7 @@ public class SseNotificationService {
                     .name("connected")
                     .data(Map.of("message", "Subscribed successfully", "username", username)));
 
-                // Flush any notifications that arrived before SSE was ready
+
                 List<Map<String, Object>> pending = pendingNotifications.remove(username);
                 if (pending != null) {
                     for (Map<String, Object> notification : pending) {
@@ -73,7 +74,7 @@ public class SseNotificationService {
         if (emitter == null) {
             System.out.println("User offline, queuing notification for: " + username);
             pendingNotifications
-                .computeIfAbsent(username, k -> new java.util.ArrayList<>())
+                .computeIfAbsent(username, k -> new ArrayList<>())
                 .add(payload);
             return false;
         }
@@ -89,13 +90,20 @@ public class SseNotificationService {
             emitters.remove(username);
             // Queue it for when they reconnect
             pendingNotifications
-                .computeIfAbsent(username, k -> new java.util.ArrayList<>())
+                .computeIfAbsent(username, k -> new ArrayList<>())
                 .add(payload);
             return false;
         }
     }
-
-    public boolean isUserOnline(String username) {
-        return emitters.containsKey(username);
+    public void unsubscribe(String username){
+        SseEmitter emitter = emitters.remove(username);
+        if(emitter != null){
+            try{
+                emitter.complete();
+                System.out.println("User unsubscribed" + username);
+            }catch(Exception e){
+                System.out.println("Error during unsubscribe: " + e.getMessage());
+            }
+        }
     }
 }

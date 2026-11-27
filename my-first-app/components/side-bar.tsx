@@ -4,7 +4,7 @@ import { HomeIcon } from '@/components/ui/home-icon';
 import { ProfileIcon } from '@/components/ui/profile-icon';
 import { SettingsIcon } from '@/components/ui/settings-icon';
 import { AboutIcon } from '@/components/ui/about-icon';
-import { useUser } from '@/context/UserContext';
+import { notificationType, useUser } from '@/context/UserContext';
 import { RefObject } from 'react';
 import { NotificationRequest, User } from '@/constants/appData';
 import { router } from 'expo-router';
@@ -53,14 +53,18 @@ export function Sidebar({
   onClose,
   onNavigate,
   currentPath,
-  userInfo
+  userInfo,
+  newNotifications,
+  unsubscribeToNotifications
 }: {
   visible: boolean;
   slideAnim: Animated.Value;
   onClose: () => void;
   onNavigate: (route: string) => void;
   currentPath: string;
-  userInfo : User | null
+  userInfo : User | null;
+  newNotifications : RefObject<notificationType[]>;
+  unsubscribeToNotifications: () => void;
 }){
   if (!visible) return null;
   return (
@@ -142,9 +146,12 @@ export function Sidebar({
           style={styles.logoutBtn}
           activeOpacity={0.7}
           onPress={async()=>{
-            const notificationsRequest : NotificationRequest = {username: userInfo?.username, notifications: userInfo?.notifications}
+            const notificationsRequest : NotificationRequest = {username: userInfo?.username, notifications: newNotifications.current}
             await addNotificationForUser(notificationsRequest);
+            console.log("NEW NOTIFICAIOTNS",newNotifications.current)
+            newNotifications.current = [];
             await logout();
+            unsubscribeToNotifications();
             onClose();
             router.replace("/(auth)/login");
           }}

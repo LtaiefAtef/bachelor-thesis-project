@@ -11,6 +11,9 @@ import com.auth.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -59,6 +62,14 @@ public class UserService {
     }
     public Contract createContractForClient(Contract contract){
         return contractRepository.save(contract);
+    }
+    public ResponseEntity<?> getClientContract(String contractNumber, String insuranceCompany, String registration){
+        List<Contract> userContract = contractRepository.findByContractNumberAndInsuranceCompanyAndRegistration(contractNumber, insuranceCompany, registration);
+        if (userContract.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body("Contract not found for the given criteria");
+        }
+        return ResponseEntity.ok(userContract);
     }
     // ── Claims ─────────────────────────────────────────────────
     public List<Claim> findClaims(){

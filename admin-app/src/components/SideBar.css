@@ -6,13 +6,14 @@
   left: 0;
   height: 100vh;
   width: 220px;
-  background: #0a0a0f;
-  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  background: #ffffff;
+  border-right: 1px solid #e2e5ef;
   font-family: 'DM Sans', sans-serif;
   display: flex;
   flex-direction: column;
   padding: 24px 12px;
   z-index: 100;
+  box-shadow: 1px 0 4px rgba(0,0,0,0.04);
 }
 
 /* Brand */
@@ -20,7 +21,7 @@
   font-family: 'Syne', sans-serif;
   font-size: 18px;
   font-weight: 700;
-  color: #fff;
+  color: #1a1d2e;
   text-decoration: none;
   letter-spacing: -0.5px;
   display: flex;
@@ -34,9 +35,9 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #6c63ff;
+  background: #3b6ff0;
   display: inline-block;
-  box-shadow: 0 0 8px #6c63ff;
+  box-shadow: 0 0 8px rgba(59, 111, 240, 0.5);
   flex-shrink: 0;
 }
 
@@ -50,7 +51,7 @@
 
 .sidebar-link {
   text-decoration: none;
-  color: rgba(255, 255, 255, 0.5);
+  color: #6b7280;
   font-size: 14px;
   font-weight: 500;
   padding: 9px 14px;
@@ -62,13 +63,13 @@
 }
 
 .sidebar-link:hover {
-  color: rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.05);
+  color: #1a1d2e;
+  background: #f3f4f6;
 }
 
 .sidebar-link.active {
-  color: #fff;
-  background: rgba(108, 99, 255, 0.15);
+  color: #3b6ff0;
+  background: rgba(59, 111, 240, 0.08);
 }
 
 .sidebar-link svg {
@@ -83,7 +84,7 @@
 /* Divider */
 .sidebar-divider {
   height: 1px;
-  background: rgba(255, 255, 255, 0.07);
+  background: #e2e5ef;
   margin: 12px 0;
 }
 
@@ -106,7 +107,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #6c63ff, #3ecfcf);
+  background: linear-gradient(135deg, #3b6ff0, #3ecfcf);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -119,20 +120,25 @@
 .sidebar-username {
   font-size: 13px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.6);
+  color: #4b5563;
 }
 
-.profile-link{
+.profile-link {
   font-size: 13px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.6);
+  color: #4b5563;
   text-decoration: none;
+  transition: color 0.2s;
+}
+
+.profile-link:hover {
+  color: #1a1d2e;
 }
 
 .sidebar-logout {
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.4);
+  color: #9ca3af;
   font-family: 'DM Sans', sans-serif;
   font-size: 14px;
   font-weight: 500;
@@ -148,6 +154,6 @@
 }
 
 .sidebar-logout:hover {
-  color: #ff6b6b;
-  background: rgba(255, 107, 107, 0.08);
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.07);
 }

@@ -101,13 +101,18 @@ export default function Signup() {
       newErrors.password = "Password must be at least 6 characters long.";
       hasError = true;
     }
-
     setErrors(newErrors);
     if (hasError) return;
-
-    const result = await signupRequest({ prename, familyName, username, phoneNumber: phone, email, password });
-    if (!result) return;
-    router.replace(`/(auth)/verify-email?username=${username}&password=${password}`);
+    try{
+      const result = await signupRequest({ prename, familyName, username, phoneNumber: phone, email, password });
+      console.log("result signup", result);
+      if (!result) return;
+      router.replace(`/(auth)/verify-email?username=${username}&password=${password}`);
+    } catch (error : any) {
+      console.log("Catching from the signup page", console.log(error));
+      setErrors((prev) => ({ ...prev, password: error.message }));
+      return;
+    }
   };
 
   return (

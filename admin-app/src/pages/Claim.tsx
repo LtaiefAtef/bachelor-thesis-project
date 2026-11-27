@@ -7,7 +7,7 @@ export default function Claims() {
     const [selected, setSelected] = useState<Claim | null>(null)
     const [search, setSearch] = useState('')
     const [claims, setClaims] = useState<Claim[]>([]);
-
+    // --- Loading Claims ---
     useEffect(() => {
         async function getClaims() {
             await getAllClaims().then((data) => {
@@ -18,7 +18,7 @@ export default function Claims() {
         }
         getClaims();
     }, []);
-
+    // --- Filter Claims ---
     const filtered = claims.filter(c =>
         c.id.toLowerCase().includes(search.toLowerCase()) ||
         c.driver.driverA.fullName.toLowerCase().includes(search.toLowerCase())
@@ -26,7 +26,7 @@ export default function Claims() {
 
     return (
         <div className="claim">
-            {/* Claim header */}
+            {/* --- Claim header --- */}
             <div className="claim-header">
                 <div>
                     <h1 className="claim-title">Claims</h1>
@@ -34,7 +34,7 @@ export default function Claims() {
                 </div>
             </div>
 
-            {/* Claim body */}
+            {/* --- Claim body --- */}
             <div className="claim-body">
                 <div className="claim-toolbar">
                     <div className="claim-section-title">
@@ -59,7 +59,7 @@ export default function Claims() {
                         />
                     </div>
                 </div>
-
+                {/* --- Claim table --- */}
                 <table className="claim-table">
                     <thead>
                         <tr>
@@ -76,7 +76,7 @@ export default function Claims() {
                     <tbody>
                         {filtered.map(c => (
                             <tr key={c.id} className="claim-row">
-                                <td><span className="claim-id">{c.id}</span></td>
+                                <td><span className="claim-id">{c.claimId}</span></td>
                                 <td>{c.accidentDate}</td>
                                 <td>{c.accidentLocation}</td>
                                 <td>{c.driver.driverA.fullName}</td>
@@ -101,12 +101,12 @@ export default function Claims() {
                 </table>
             </div>
 
-            {/* Claim modal */}
+            {/* --- Claim modal --- */}
             {selected && (
                 <div className="modal-overlay" onClick={() => setSelected(null)}>
                     <div className="modal" onClick={e => e.stopPropagation()}>
 
-                        {/* Modal Header */}
+                        {/* --- Modal Header --- */}
                         <div className="modal-header">
                             <div>
                                 <h2 className="modal-title">Claim {selected.id}</h2>
@@ -124,7 +124,7 @@ export default function Claims() {
                             </button>
                         </div>
 
-                        {/* ── Section: Accident Info ── */}
+                        {/* --- Accident Info --- */}
                         <div className="modal-section">
                             <div className="modal-section-header">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -174,7 +174,7 @@ export default function Claims() {
                             </div>
                         </div>
 
-                        {/* ── Section: Drivers ── */}
+                        {/* --- Drivers Section --- */}
                         <div className="modal-section">
                             <div className="modal-section-header">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -222,7 +222,7 @@ export default function Claims() {
                             </div>
                         </div>
 
-                        {/* ── Section: Insurance ── */}
+                        {/* --- Insurance Section ---  */}
                         <div className="modal-section">
                             <div className="modal-section-header">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -250,7 +250,7 @@ export default function Claims() {
                             </div>
                         </div>
 
-                        {/* ── Section: Perspectives ── */}
+                        {/* --- Accident Perspective --- */}
                         <div className="modal-section">
                             <div className="modal-section-header">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -270,7 +270,7 @@ export default function Claims() {
                             </div>
                         </div>
 
-                        {/* ── Section: Signatures & Witnesses ── */}
+                        {/* --- Signatures & Witnesses --- */}
                         <div className="modal-section">
                             <div className="modal-section-header">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

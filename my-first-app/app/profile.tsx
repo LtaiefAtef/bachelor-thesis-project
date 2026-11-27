@@ -139,7 +139,6 @@ export default function Profile() {
         }
         break;
       case "contact":
-        try{
           if(phone != previousUser.current.phone){
             const res = await setUserPhone(username, phone);
             previousUser.current.phone = phone;
@@ -154,22 +153,26 @@ export default function Profile() {
                 "text":"Proceed",
                 "style":"default",
                 onPress:async()=>{
-                  const res = await setUserEmail(username, email).then(()=>{
+                  try {
+                    const res = await setUserEmail(username, email);
                     previousUser.current.email = email;
                     router.push({
-                      pathname:"/(auth)/verify-email",
-                      params:{ action:"verify email", username, password }
-                    })
-                  })
+                      pathname: "/(auth)/verify-email",
+                      params: { action: "verify email", username, password }
+                    });
+
+                  } catch (err : any) {
+                    setEmail(previousUser.current.email);
+                    Alert.alert(
+                      "Error",
+                      err?.message || "Failed to set email"
+                    );
+                  }
                 }
               }
             ])
 
           }
-        }catch( e : any){
-          setEmail(previousUser.current.email);
-          Alert.alert("Update Error", e.toString());
-        }
         break;
       case "security":
         try{

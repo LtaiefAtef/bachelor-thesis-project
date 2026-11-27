@@ -41,7 +41,6 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request){
         ResponseEntity<?> auth  = authService.login(request);
-        System.out.println("user does not exists"+ auth.getStatusCode().is2xxSuccessful());
         if(auth.getStatusCode().is2xxSuccessful()){
             // sending notification to user alerting them of a new sign in providing the and location
             notificationService.sendToUser(request.getUsername(), "Signed In", "Your account has been Signed In on ");
@@ -54,7 +53,7 @@ public class AuthController {
         return adminAuthService.login(request);
     }
     @PostMapping("/signup")
-    public boolean signup(@RequestBody SignupRequest request){
+    public ResponseEntity<?> signup(@RequestBody SignupRequest request){
         System.out.println("Received signup request: " + request);
         return authService.signup(request);
     }
@@ -75,24 +74,22 @@ public class AuthController {
         if (response == null) return ResponseEntity.status(401).build();
         return ResponseEntity.ok(response);
     }
-        // Delete User by username
+    // Delete User by username
     @DeleteMapping("/delete-user/{username}")
-    public ResponseEntity<String> deleteUser(@PathVariable String username) {
+    public ResponseEntity<?> deleteUser(@PathVariable String username) {
         System.out.println("Deleting a user");
-        authService.deleteUser(username);
-        return ResponseEntity.ok("User deleted successfully");
+        return authService.deleteUser(username);
     }
     // Modify Fullname 
     @PutMapping("/modify-fullname")
     public ResponseEntity<User> modifyFullName(@RequestBody User user){
         System.out.println(user.getFirstName() + " " + user.getLastName());
         return ResponseEntity.ok(authService.setUserFullName(user));
-    
     }
     // Modify email
     @PutMapping("/modify-email")
-    public ResponseEntity<User> modifyUsername(@RequestBody User user){
-        ResponseEntity<User> res = ResponseEntity.ok(authService.setUserEmail(user.getUsername(), user.getEmail()));
+    public ResponseEntity<?> modifyUsername(@RequestBody User user){
+        ResponseEntity<?> res = authService.setUserEmail(user.getUsername(), user.getEmail()) ;
         if(res.getStatusCode().is2xxSuccessful()){
             notificationService.sendToUser(
                 user.getUsername(),

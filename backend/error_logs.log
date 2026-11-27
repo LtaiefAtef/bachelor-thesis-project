@@ -1214,3 +1214,35 @@
  Location : backend\src\main\java\com\auth\backend\service\SessionService.java
  Error    : Session not found: 
 ------------------------------>
+
+==============================
+ Refresh Error
+ Date: 2026-05-14 19:01:48
+==============================
+ Location : AuthService.java
+ Error    : 400 Bad Request: "{"error":"invalid_grant","error_description":"Token is not active"}"
+------------------------------>
+
+==============================
+ Admin Login Error
+ Date: 2026-05-21 08:36:04
+==============================
+ Location : backend/src/main/java/com/auth/backend/service/AdminAuthService.java
+ Error    : 401 Unauthorized: [no body]
+------------------------------>
+
+==============================
+ Sign Up Error
+ Date: 2026-05-30 16:28:37
+==============================
+ Location : AuthService.java
+ Error    : 409 Conflict: "{"errorMessage":"User exists with same email"}"
+------------------------------>
+
+==============================
+ Refresh Error
+ Date: 2026-05-30 19:48:27
+==============================
+ Location : AuthService.java
+ Error    : 400 Bad Request: "{"error":"invalid_grant","error_description":"Token is not active"}"
+------------------------------>

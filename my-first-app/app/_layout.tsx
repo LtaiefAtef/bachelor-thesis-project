@@ -52,7 +52,7 @@ function AppContent() {
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [navigatorReady, setNavigatorReady] = useState(true);
   const slideAnim = useRef(new Animated.Value(0)).current;
-  const { userInfo, userPresent, getData, hasNotifications, setHasNotifications } = useUser();
+  const { userInfo, userPresent, getData, hasNotifications, setHasNotifications, newNotifications, unsubscribeToNotifications } = useUser();
   const { user1Progress, user2Progress } = useAccidentReport();
   const [user, setUser] = useState<User | null>(null);
   const openSidebar = useCallback(async () => {
@@ -143,6 +143,8 @@ function AppContent() {
         onNavigate={handleNavigate}
         currentPath={path}
         userInfo={user}
+        newNotifications={newNotifications}
+        unsubscribeToNotifications={unsubscribeToNotifications}
       />
 
       <StatusBar style="dark" />
